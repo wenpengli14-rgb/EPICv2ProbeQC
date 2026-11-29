@@ -1,0 +1,6 @@
+data-raw/cache/
+*.tar.gz
+*.Rcheck/
+.Rhistory
+.RData
+.DS_Store
