@@ -1,6 +1,7 @@
 # EPICv2ProbeQC
 
 [![R-CMD-check](https://github.com/wenpengli14-rgb/EPICv2ProbeQC/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/wenpengli14-rgb/EPICv2ProbeQC/actions/workflows/R-CMD-check.yaml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24678413.svg)](https://doi.org/10.5281/zenodo.24678413)
 
 **Sequence-Verified GRCh38 Probe Coordinates, 1000 Genomes Five-Ancestry SNV/INDEL, and Bisulfite-Aware QC for Illumina MethylationEPIC v2.0 (935K)**
 

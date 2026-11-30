@@ -4,5 +4,6 @@ bibentry(
   author  = person("Wenpeng", "Li", email = "wenpengli14@gmail.com"),
   year    = "2026",
   note    = "R package version 0.2.0",
+  doi     = "10.5281/zenodo.24678413",
   url     = "https://github.com/wenpengli14-rgb/EPICv2ProbeQC"
 )
