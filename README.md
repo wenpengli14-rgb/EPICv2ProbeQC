@@ -1,5 +1,7 @@
 # EPICv2ProbeQC
 
+[![R-CMD-check](https://github.com/wenpengli14-rgb/EPICv2ProbeQC/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/wenpengli14-rgb/EPICv2ProbeQC/actions/workflows/R-CMD-check.yaml)
+
 **Sequence-Verified GRCh38 Probe Coordinates, 1000 Genomes Five-Ancestry SNV/INDEL, and Bisulfite-Aware QC for Illumina MethylationEPIC v2.0 (935K)**
 
 ## Why `EPICv2ProbeQC`?
@@ -63,3 +65,11 @@ beta_unique <- collapse_epicv2_replicates(beta_mat, method = "mean",
 ## Reproducing Bundled Data
 
 All bundled annotation files in `inst/extdata/` are built exclusively from public references (Bioconductor `IlluminaHumanMethylationEPICv2anno.20a1.hg38`, UCSC `hg38.fa.gz`, 1000 Genomes GRCh38 autosomal `chr1–22` SNV+INDEL sites VCF, gnomAD genome GRCh38 `chrX`/`chrY` and multiallelic SNV+INDELs via `myvariant.info`, and Zhou Lab `EPICv2.hg38.mask.tsv.gz`) using the scripts in `data-raw/` (`00` → `01` → `02` → `02b` → `02c` → `03`). Note: the bundled variant table covers `chr1–22`, `chrX`, and `chrY`, storing all variants with `MAF >= 0.01` in at least one super-population (`ALL/EAS/EUR/AFR/SAS/AMR`).
+
+## References
+
+1. Aryee MJ, Jaffe AE, Corrada-Bravo H, et al. Minfi: a flexible and comprehensive Bioconductor package for the analysis of Infinium DNA methylation microarrays. *Bioinformatics*. 2014;30(10):1363–1369.
+2. Zhou W, Laird PW, Shen H. Comprehensive characterization, annotation and innovative use of Infinium DNA methylation BeadChip probes. *Nucleic Acids Research*. 2017;45(4):e22.
+3. Planterose Jiménez B, Kayser M, Vidaki A. Revisiting genetic artifacts on DNA methylation microarrays exposes novel biological implications. *Genome Biology*. 2021;22:274.
+4. Noguera-Castells A, García-Prieto CA, Álvarez-Errico D, Esteller M. Validation of the new EPIC DNA methylation microarray (900K EPIC v2) for high-throughput profiling of the human DNA methylome. *Epigenetics*. 2023;18(1):2185742.
+5. Peters TJ, Meyer B, Ryan L, et al. Characterisation and reproducibility of the HumanMethylationEPIC v2.0 BeadChip for DNA methylation profiling. *BMC Genomics*. 2024;25:251.
