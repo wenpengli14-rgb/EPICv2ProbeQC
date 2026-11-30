@@ -43,8 +43,8 @@ non-CpG transitions (\code{+ C/T}, \code{- A/G}) are retained as clean probes.}
 cross-hybridizing probes (default \code{TRUE}).}
 
 \item{return_prefix}{Logical. If \code{TRUE}, returns unique \code{cgXXXXXXXX}
-prefixes where \emph{all} replicates are flagged; if \code{FALSE} (default),
-returns exact \code{v2_id} names.}
+prefixes where \emph{at least one} replicate is flagged (conservative prefix-level
+mask); if \code{FALSE} (default), returns exact \code{v2_id} names.}
 }
 \value{
 A character vector of flagged probe IDs.

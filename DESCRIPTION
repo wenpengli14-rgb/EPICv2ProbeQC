@@ -1,7 +1,7 @@
 Package: EPICv2ProbeQC
 Type: Package
 Title: Sequence-Verified GRCh38 Strand, 1000 Genomes Five-Ancestry SNV/INDEL, and Bisulfite-Aware Probe QC for Illumina MethylationEPIC v2.0 (935K)
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("Wenpeng", "Li", email = "wenpengli14@gmail.com", role = c("aut", "cre"))
 Description: Provides sequence-verified GRCh38 50-bp probe binding coordinates for all
     ~930,000 Illumina Infinium MethylationEPIC v2.0 (935K) probes, resolving the 98.6%
@@ -21,8 +21,7 @@ Depends:
     R (>= 4.1.0)
 Imports:
     methods,
-    stats,
-    utils
+    stats
 Suggests:
     minfi,
     SummarizedExperiment,

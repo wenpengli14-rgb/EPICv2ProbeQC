@@ -30,14 +30,35 @@ coords$v1_shared_identical <- as.logical(coords$v1_shared_identical)
 cat("Reading 1000G GRCh38 5-ancestry SNV/INDEL probe-variant table...\n")
 vars <- read.delim(gzfile(file.path(cache_dir, "epicv2_930k_1kg_5pop_variants.tsv.gz")),
                    stringsAsFactors = FALSE)
+
+# Merge full chrX + chrY gnomAD GRCh38 SNV/INDEL table if present (Step 02c)
+f_xy <- file.path(cache_dir, "epicv2_chrXY_gnomad_5pop_variants.tsv.gz")
+if (file.exists(f_xy)) {
+  cat("Merging full chrX + chrY gnomAD GRCh38 SNV/INDEL probe-variant table...\n")
+  xy <- read.delim(gzfile(f_xy), stringsAsFactors = FALSE)
+  non_xy <- vars[!(vars$chr %in% c("chrX", "chrY")), , drop = FALSE]
+  old_xy <- vars[vars$chr %in% c("chrX", "chrY"), , drop = FALSE]
+  new_k <- paste(xy$v2_id, xy$var_pos, xy$ref, xy$alt, sep = "|")
+  old_k <- paste(old_xy$v2_id, old_xy$var_pos, old_xy$ref, old_xy$alt, sep = "|")
+  old_extra <- old_xy[!(old_k %in% new_k), , drop = FALSE]
+  vars <- rbind(non_xy, xy, old_extra)
+}
+
+# Deduplicate & enforce ironclad target-CpG / SBE bs_neutral = FALSE rule
+dkey <- paste(vars$v2_id, vars$var_pos, vars$ref, vars$alt, sep = "|")
+vars <- vars[!duplicated(dkey), , drop = FALSE]
 vars$chr        <- factor(vars$chr)
 vars$is_indel   <- as.logical(vars$is_indel)
 vars$bs_neutral <- as.logical(vars$bs_neutral)
 vars$dist_3prime <- as.integer(vars$dist_3prime)
-# Store MAFs as integer ten-thousandths (0..5000) or numeric rounded to 4 decimals -> super compressible!
+m_c <- match(vars$v2_id, coords$v2_id)
+on_cpg <- (vars$var_pos == coords$pos_hg38[m_c]) | (vars$var_pos == coords$pos_hg38[m_c] + 1L)
+vars$bs_neutral[on_cpg | vars$dist_3prime == 0L | vars$is_indel] <- FALSE
+# Store MAFs as integer ten-thousandths (0..5000) -> super compressible!
 for (col in c("maf_ALL","maf_EAS","maf_EUR","maf_AFR","maf_SAS","maf_AMR")) {
   vars[[col]] <- as.integer(round(vars[[col]] * 10000L))
 }
+rownames(vars) <- NULL
 
 # Save compact xz-compressed RDS files
 f_coords <- file.path(extd, "epicv2_coords_hg38.rds")

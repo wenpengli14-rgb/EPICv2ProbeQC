@@ -22,7 +22,9 @@ summarize_epicv2_qc <- function(probe_ids = NULL,
                                 include_indel = TRUE) {
   coords <- get_epicv2_coords()
   if (!is.null(probe_ids)) {
-    coords <- coords[coords$v2_id %in% probe_ids, , drop = FALSE]
+    is_v2 <- .is_v2_id(probe_ids)
+    keep_c <- (coords$v2_id %in% probe_ids[is_v2]) | (coords$cpg %in% probe_ids[!is_v2])
+    coords <- coords[keep_c, , drop = FALSE]
   }
   n_tot <- nrow(coords)
   ids <- coords$v2_id

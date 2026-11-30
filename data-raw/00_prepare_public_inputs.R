@@ -49,7 +49,7 @@ m2_snp <- match(rn2, rownames(e2$SNPs.151CommonSingle))
 m2_oth <- match(rn2, rownames(e2$Other))
 df2 <- data.frame(
   v2_id = rn2,
-  cpg = sub("_[A-Z]{2}[0-9]{2}$", "", rn2),
+  cpg = sub("_[A-Z]{2}[0-9]+$", "", rn2),
   v2_chr = as.character(e2$Locations$chr),
   v2_pos = as.integer(e2$Locations$pos),
   v2_strand = as.character(e2$Locations$strand),

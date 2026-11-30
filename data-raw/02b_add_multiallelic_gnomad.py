@@ -112,6 +112,7 @@ with gzip.open(VAR_PATH, "at") as out:
         true_st = aln["true_strand_hg38"]
         bs_st = aln["bs_conv_strand"]
         sbe = int(aln["sbe_pos"])
+        pos_cpg = int(aln["pos_hg38"])
         is_indel = 1 if (len(ref) != 1 or len(alt) != 1) else 0
         d = (pos38 - sbe) if true_st == "+" else (sbe - pos38)
         if not (0 <= d <= 50): continue
@@ -119,7 +120,8 @@ with gzip.open(VAR_PATH, "at") as out:
         if score < 0.01:
             m_all = m_eas = m_eur = m_afr = m_sas = m_amr = min(v1_maf, 1.0 - v1_maf)
         pair = "/".join(sorted([ref, alt])) if not is_indel else "INDEL"
-        bs_neu = 1 if (not is_indel and d >= 1 and ((bs_st == "+" and pair == "C/T") or (bs_st == "-" and pair == "A/G"))) else 0
+        on_target_cpg = (pos38 == pos_cpg or pos38 == pos_cpg + 1)
+        bs_neu = 1 if (not is_indel and d >= 1 and not on_target_cpg and ((bs_st == "+" and pair == "C/T") or (bs_st == "-" and pair == "A/G"))) else 0
         out.write(f"{v2_id}\tchr{ch}\t{pos38}\t{ref}\t{alt}\t{is_indel}\t{d}\t{bs_neu}\t"
                   f"{m_all:.4f}\t{m_eas:.4f}\t{m_eur:.4f}\t{m_afr:.4f}\t{m_sas:.4f}\t{m_amr:.4f}\n")
         seen_pair.add((v2_id, pos38))

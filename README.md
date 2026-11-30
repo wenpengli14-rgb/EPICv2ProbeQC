@@ -62,4 +62,4 @@ beta_unique <- collapse_epicv2_replicates(beta_mat, method = "mean",
 
 ## Reproducing Bundled Data
 
-All bundled annotation files in `inst/extdata/` are built exclusively from public references (Bioconductor `IlluminaHumanMethylationEPICv2anno.20a1.hg38`, UCSC `hg38.fa.gz`, 1000 Genomes GRCh38 sites VCF, Zhou Lab `EPICv2.hg38.mask.tsv.gz`, and gnomAD GRCh38 via `myvariant.info`) using the scripts in `data-raw/` (`00` → `01` → `02` → `02b` → `03`).
+All bundled annotation files in `inst/extdata/` are built exclusively from public references (Bioconductor `IlluminaHumanMethylationEPICv2anno.20a1.hg38`, UCSC `hg38.fa.gz`, 1000 Genomes GRCh38 autosomal `chr1–22` SNV+INDEL sites VCF, gnomAD genome GRCh38 `chrX`/`chrY` and multiallelic SNV+INDELs via `myvariant.info`, and Zhou Lab `EPICv2.hg38.mask.tsv.gz`) using the scripts in `data-raw/` (`00` → `01` → `02` → `02b` → `02c` → `03`). Note: the bundled variant table covers `chr1–22`, `chrX`, and `chrY`, storing all variants with `MAF >= 0.01` in at least one super-population (`ALL/EAS/EUR/AFR/SAS/AMR`).

@@ -28,8 +28,12 @@ collapse_epicv2_replicates <- function(mat,
                                        filter_first = TRUE,
                                        ...) {
   method <- match.arg(method)
+  .check_flag(filter_first, "filter_first")
   if (!is.matrix(mat)) {
     mat <- as.matrix(mat)
+  }
+  if (!is.numeric(mat)) {
+    stop("'mat' must be a numeric matrix or numeric data.frame.")
   }
   if (is.null(rownames(mat))) {
     stop("'mat' must have EPIC v2.0 probe IDs in rownames(mat).")
@@ -39,7 +43,11 @@ collapse_epicv2_replicates <- function(mat,
     mat <- filter_epicv2(mat, ...)
   }
 
-  prefixes <- sub("_[A-Z]{2}[0-9]{2}$", "", rownames(mat))
+  if (nrow(mat) == 0L) {
+    return(mat)
+  }
+
+  prefixes <- sub("_[A-Z]{2}[0-9]+$", "", rownames(mat))
   dup_flag <- duplicated(prefixes) | duplicated(prefixes, fromLast = TRUE)
 
   if (!any(dup_flag)) {
@@ -57,15 +65,20 @@ collapse_epicv2_replicates <- function(mat,
   agg_list <- lapply(split_idx, function(ii) {
     sub_m <- dup_mat[ii, , drop = FALSE]
     if (method == "first") {
-      sub_m[1L, ]
+      sub_m[1L, , drop = TRUE]
     } else if (method == "mean") {
-      colMeans(sub_m, na.rm = TRUE)
+      m_vals <- colMeans(sub_m, na.rm = TRUE)
+      m_vals[is.nan(m_vals)] <- NA_real_
+      m_vals
     } else {
       apply(sub_m, 2L, stats::median, na.rm = TRUE)
     }
   })
 
   agg_mat <- do.call(rbind, agg_list)
+  if (is.null(colnames(agg_mat)) && !is.null(colnames(mat))) {
+    colnames(agg_mat) <- colnames(mat)
+  }
   rownames(agg_mat) <- names(split_idx)
 
   out <- rbind(uniq_mat, agg_mat)

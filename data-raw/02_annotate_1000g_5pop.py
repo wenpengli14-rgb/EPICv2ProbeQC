@@ -24,12 +24,13 @@ n_p = 0
 with gzip.open(ALN_PATH, "rt") as f:
     for r in csv.DictReader(f, delimiter="\t"):
         ch = r["chr"].replace("chr", "")
+        pos_cpg = int(r["pos_hg38"])
         p_st = int(r["probe_start"])
         p_en = int(r["probe_end"])
         sbe  = int(r["sbe_pos"])
         lo   = min(p_st, sbe)
         hi   = max(p_en, sbe)
-        probes_by_chr[ch].append((lo, hi, r["v2_id"], r["true_strand_hg38"], r["bs_conv_strand"], p_st, p_en, sbe, r["type"]))
+        probes_by_chr[ch].append((lo, hi, r["v2_id"], r["true_strand_hg38"], r["bs_conv_strand"], p_st, p_en, sbe, r["type"], pos_cpg))
         n_p += 1
 
 lo_by_chr = {}
@@ -103,7 +104,7 @@ with gzip.open(VCF_PATH, "rt") as f:
         idx1 = bisect.bisect_right(los, v_end)
         overlaps = []
         for j in range(idx0, idx1):
-            lo, hi, v2_id, true_st, bs_st, p_st, p_en, sbe, ptype = plist[j]
+            lo, hi, v2_id, true_st, bs_st, p_st, p_en, sbe, ptype, pos_cpg = plist[j]
             if v_end < lo or vpos > hi:
                 continue
             # Compute exact 3'-end distance d in [0, 50]:
@@ -119,7 +120,8 @@ with gzip.open(VCF_PATH, "rt") as f:
                     continue
                 d = min(pts_in)
             if 0 <= d <= 50:
-                overlaps.append((v2_id, bs_st, d))
+                on_target_cpg = (vpos <= pos_cpg + 1 and v_end >= pos_cpg)
+                overlaps.append((v2_id, bs_st, d, on_target_cpg))
 
         if not overlaps:
             continue
@@ -129,9 +131,9 @@ with gzip.open(VCF_PATH, "rt") as f:
             continue
 
         pair = "/".join(sorted([ref, alt])) if not is_indel else "INDEL"
-        for v2_id, bs_st, d in overlaps:
-            # Bisulfite-neutral only for non-INDEL SNVs in probe body (d >= 1; at d=0 SBE it affects extension base!)
-            bs_neu = 1 if (not is_indel and d >= 1 and ((bs_st == "+" and pair == "C/T") or (bs_st == "-" and pair == "A/G"))) else 0
+        for v2_id, bs_st, d, on_target_cpg in overlaps:
+            # Bisulfite-neutral ONLY for non-INDEL SNVs outside BOTH SBE (d=0) AND the target CpG dinucleotide [pos_cpg, pos_cpg+1]!
+            bs_neu = 1 if (not is_indel and d >= 1 and not on_target_cpg and ((bs_st == "+" and pair == "C/T") or (bs_st == "-" and pair == "A/G"))) else 0
             out.write(f"{v2_id}\tchr{ch}\t{vpos}\t{ref}\t{alt}\t{is_indel}\t{d}\t{bs_neu}\t"
                       f"{afs['AF']:.4f}\t{afs['EAS_AF']:.4f}\t{afs['EUR_AF']:.4f}\t{afs['AFR_AF']:.4f}\t{afs['SAS_AF']:.4f}\t{afs['AMR_AF']:.4f}\n")
             n_hits += 1

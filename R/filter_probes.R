@@ -23,8 +23,8 @@
 #' @param drop_nonuniq Logical. Flag Zhou Lab \code{M_general} non-unique /
 #'   cross-hybridizing probes (default \code{TRUE}).
 #' @param return_prefix Logical. If \code{TRUE}, returns unique \code{cgXXXXXXXX}
-#'   prefixes where \emph{all} replicates are flagged; if \code{FALSE} (default),
-#'   returns exact \code{v2_id} names.
+#'   prefixes where \emph{at least one} replicate is flagged (conservative prefix-level
+#'   mask); if \code{FALSE} (default), returns exact \code{v2_id} names.
 #' @return A character vector of flagged probe IDs.
 #' @export
 #' @examples
@@ -40,6 +40,8 @@ get_epicv2_mask <- function(preset = c("full_50bp", "zhou_5bp", "custom"),
                             drop_bs_neutral = FALSE,
                             drop_nonuniq = TRUE,
                             return_prefix = FALSE) {
+  .check_flag(drop_nonuniq, "drop_nonuniq")
+  .check_flag(return_prefix, "return_prefix")
   d_max <- .resolve_max_dist(preset, max_dist)
   coords <- get_epicv2_coords()
   vars <- get_epicv2_variants(
@@ -60,7 +62,7 @@ get_epicv2_mask <- function(preset = c("full_50bp", "zhou_5bp", "custom"),
   }
 
   # Prefix-level: flag a prefix if ANY replicate is flagged (conservative)
-  unique(sub("_[A-Z]{2}[0-9]{2}$", "", flagged))
+  unique(sub("_[A-Z]{2}[0-9]+$", "", flagged))
 }
 
 #' Filter Illumina EPIC v2.0 (935K) Probes from Matrices, minfi, or SummarizedExperiment Objects
@@ -90,9 +92,13 @@ filter_epicv2 <- function(x,
                           drop_bs_neutral = FALSE,
                           drop_nonuniq = TRUE,
                           verbose = TRUE) {
+  .check_flag(verbose, "verbose")
   ids <- .extract_probe_ids(x)
-  use_prefix <- !.has_v2_suffix(ids)
-  flagged <- get_epicv2_mask(
+  is_v2 <- .is_v2_id(ids)
+  any_v2   <- any(is_v2)
+  any_pref <- any(!is_v2)
+
+  flagged_v2 <- get_epicv2_mask(
     preset = preset,
     ancestry = ancestry,
     maf = maf,
@@ -100,10 +106,22 @@ filter_epicv2 <- function(x,
     include_indel = include_indel,
     drop_bs_neutral = drop_bs_neutral,
     drop_nonuniq = drop_nonuniq,
-    return_prefix = use_prefix
+    return_prefix = FALSE
   )
 
-  keep <- !(ids %in% flagged)
+  if (any_v2 && !any_pref) {
+    keep <- !(ids %in% flagged_v2)
+  } else if (!any_v2 && any_pref) {
+    flagged_pref <- unique(sub("_[A-Z]{2}[0-9]+$", "", flagged_v2, perl = TRUE))
+    keep <- !(ids %in% flagged_pref)
+  } else if (any_v2 && any_pref) {
+    flagged_pref <- unique(sub("_[A-Z]{2}[0-9]+$", "", flagged_v2, perl = TRUE))
+    keep <- rep(TRUE, length(ids))
+    keep[is_v2]  <- !(ids[is_v2]  %in% flagged_v2)
+    keep[!is_v2] <- !(ids[!is_v2] %in% flagged_pref)
+  } else {
+    keep <- logical(0)
+  }
   if (verbose) {
     n_tot <- length(ids)
     n_rm  <- sum(!keep)

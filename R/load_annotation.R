@@ -77,12 +77,20 @@ get_epicv2_variants <- function(ancestry = c("ALL", "EAS", "EUR", "AFR", "SAS", 
                                 include_indel = TRUE,
                                 drop_bs_neutral = FALSE) {
   ancestry <- match.arg(ancestry)
-  if (!is.numeric(maf) || length(maf) != 1L || maf < 0 || maf > 0.5) {
-    stop("'maf' must be a single number in [0, 0.5].")
+  if (!is.numeric(maf) || length(maf) != 1L || is.na(maf) || maf < 0 || maf > 0.5) {
+    stop("'maf' must be a single non-NA number in [0, 0.5].")
+  }
+  if (!is.numeric(max_dist) || length(max_dist) != 1L || is.na(max_dist)) {
+    stop("'max_dist' must be a single integer between 0 and 50.")
   }
   max_dist <- as.integer(max_dist)
   if (is.na(max_dist) || max_dist < 0L || max_dist > 50L) {
-    stop("'max_dist' must be an integer between 0 and 50.")
+    stop("'max_dist' must be a single integer between 0 and 50.")
+  }
+  .check_flag(include_indel, "include_indel")
+  .check_flag(drop_bs_neutral, "drop_bs_neutral")
+  if (maf < 0.01) {
+    warning("Bundled variant table stores variants with MAF >= 0.01 in at least one super-population; variants below 0.01 across all ancestries are not included.", call. = FALSE)
   }
 
   if (!exists("vars", envir = .epicv2_cache)) {
@@ -101,7 +109,8 @@ get_epicv2_variants <- function(ancestry = c("ALL", "EAS", "EUR", "AFR", "SAS", 
     pop_maf <- v[[paste0("maf_", ancestry)]]
   }
 
-  keep <- (pop_maf >= maf_int) & (v$dist_3prime <= max_dist)
+  maf_pass <- if (maf_int == 0L) (pop_maf > 0L) else (pop_maf >= maf_int)
+  keep <- maf_pass & (v$dist_3prime <= max_dist)
   if (!include_indel) {
     keep <- keep & (!v$is_indel)
   }
