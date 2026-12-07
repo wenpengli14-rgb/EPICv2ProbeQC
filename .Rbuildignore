@@ -1,6 +1,7 @@
 ^data-raw$
+^data-raw/.*
+^\.github$
+^\.github/.*
 ^.*\.Rproj$
 ^\.Rproj\.user$
-^\.git$
-^\.github$
-^\.gitignore$
+^\.DS_Store$

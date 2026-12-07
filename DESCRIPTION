@@ -1,32 +1,43 @@
 Package: EPICv2ProbeQC
-Type: Package
-Title: Sequence-Verified GRCh38 Strand, 1000 Genomes Five-Ancestry SNV/INDEL, and Bisulfite-Aware Probe QC for Illumina MethylationEPIC v2.0 (935K)
-Version: 0.2.0
-Authors@R: person("Wenpeng", "Li", email = "wenpengli14@gmail.com", role = c("aut", "cre"))
-Description: Provides sequence-verified GRCh38 50-bp probe binding coordinates for all
-    ~930,000 Illumina Infinium MethylationEPIC v2.0 (935K) probes, resolving the 98.6%
-    strand-polarity mismatch in Bioconductor's IlluminaHumanMethylationEPICv2anno.20a1.hg38
-    (where Illumina's oligo-oriented Strand_FR column is passed uninverted into minfi's
-    coordinate convention, causing SNPs.151CommonSingle to search the opposite 50-bp side
-    of the CpG). Annotates full 0-50 bp probe-body SNVs and INDELs across five 1000 Genomes
-    super-populations (EAS, EUR, AFR, SAS, AMR), distinguishes bisulfite-conversion-neutral
-    non-CpG transitions from thermodynamic mismatches, supports preset and custom distance
-    filtering across minfi objects and beta/M matrices, and performs SNP-aware collapsing
-    of EPIC v2.0 duplicate replicate probes (_TC11/_BC21).
-URL: https://github.com/wenpengli14-rgb/EPICv2ProbeQC
-BugReports: https://github.com/wenpengli14-rgb/EPICv2ProbeQC/issues
+Title: Sequence-Verified Multi-Platform Infinium Methylation Array QC (450K, EPIC v1, EPIC v2)
+Version: 1.0.5
+Authors@R: c(
+    person("Wenpeng", "Li", email = "wenpengli14@gmail.com", role = c("aut", "cre")),
+    person("Haodong", "Zhang", role = "aut"),
+    person("Mengying", "Wang", email = "mywang@bjmu.edu.cn", role = "aut")
+  )
+Description: Unified, sequence-verified GRCh38 probe quality control and end-to-end
+    preprocessing toolkit for Illumina Infinium HumanMethylation450K, EPIC v1 (850K),
+    and EPIC v2 (935K) BeadChips. Resolves the 98.6% strand-polarity mismatch in
+    Bioconductor's EPIC v2 annotation package via direct 50-bp bisulfite-aware GRCh38
+    alignment; bundles gnomAD v4.1 high-coverage whole-genome multi-ancestry SNV and
+    INDEL annotations (chr1-22, chrX, chrY; 0-50 bp; default 0-5 bp) with configurable
+    bisulfite-neutral rescue; integrates classic and Zhou Lab cross-hybridization and
+    titration masks; performs variant-aware EPIC v2 replicate collapsing; and provides
+    both granular single-step filter functions and one-line customizable QC workflows
+    ('ewas', 'mqtl', 'custom') spanning signal QC, normalization, probe masking,
+    outlier handling, and cell-type deconvolution.
 License: MIT + file LICENSE
 Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.1.0)
 Imports:
-    methods,
-    stats
+    stats,
+    utils
 Suggests:
     minfi,
+    wateRmelon,
+    EpiDISH,
     SummarizedExperiment,
+    data.table,
+    shiny,
+    miniUI,
+    rstudioapi,
     testthat (>= 3.0.0),
     knitr,
     rmarkdown
-VignetteBuilder: knitr
+Config/testthat/edition: 3
+URL: https://github.com/wenpengli14-rgb/EPICv2ProbeQC
+BugReports: https://github.com/wenpengli14-rgb/EPICv2ProbeQC/issues
 Config/roxygen2/version: 8.0.0

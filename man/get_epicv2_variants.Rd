@@ -2,10 +2,10 @@
 % Please edit documentation in R/load_annotation.R
 \name{get_epicv2_variants}
 \alias{get_epicv2_variants}
-\title{Load 1000 Genomes GRCh38 Five-Ancestry Probe-Body Variants for EPIC v2.0}
+\title{Load Probe-Body Variants for EPIC v2.0 (Backward-Compatible Wrapper)}
 \usage{
 get_epicv2_variants(
-  ancestry = c("ALL", "EAS", "EUR", "AFR", "SAS", "AMR", "ANY"),
+  ancestry = "ALL",
   maf = 0.01,
   max_dist = 50L,
   include_indel = TRUE,
@@ -13,36 +13,24 @@ get_epicv2_variants(
 )
 }
 \arguments{
-\item{ancestry}{Character. Target 1000 Genomes super-population: one of
-\code{"ALL"}, \code{"EAS"}, \code{"EUR"}, \code{"AFR"}, \code{"SAS"},
-\code{"AMR"}, or \code{"ANY"} (maximum MAF across all 5 ancestries).}
+\item{ancestry}{Character. Target ancestry: \code{"ALL"}, \code{"EAS"}, \code{"EUR"}
+(aliased to gnomAD \code{"NFE"}), \code{"AFR"}, \code{"SAS"}, \code{"AMR"},
+\code{"FIN"}, \code{"ASJ"}, or \code{"ANY"} (max MAF across all ancestries).}
 
-\item{maf}{Numeric. Minimum minor allele frequency threshold (default \code{0.01}).}
+\item{maf}{Numeric. Minimum minor allele frequency threshold (default \code{0.01};
+bundled table supports down to \code{0.005}).}
 
 \item{max_dist}{Integer. Maximum distance from the probe 3' SBE site (0 to 50 bp;
-default \code{50L}).}
+default \code{5L}).}
 
-\item{include_indel}{Logical. Whether to include probe-body INDELs (default \code{TRUE}).}
+\item{include_indel}{Logical or \code{NULL}. Backward-compatible override; if \code{FALSE},
+restricts to SNVs only.}
 
 \item{drop_bs_neutral}{Logical. If \code{FALSE} (default), bisulfite-conversion-neutral
-probe-body SNVs (\code{+ C/T} or \code{- A/G} on the bisulfite-converted strand,
-which become sequence-identical \code{T/T} after bisulfite treatment) are excluded
-from the flagged variant table. Set \code{TRUE} to flag all SNVs regardless of
-bisulfite chemistry.}
-}
-\value{
-A filtered \code{data.frame} of probe-variant annotations with exact
-  \code{dist_3prime}, \code{is_indel}, \code{bs_neutral}, and ancestry \code{maf}.
+non-CpG transitions (\code{+ C/T} or \code{- A/G}) are excluded from the returned
+artifact table. Set \code{TRUE} to include all SNVs regardless of bisulfite chemistry
+(recommended for neural or embryonic tissues with non-CpG methylation).}
 }
 \description{
-Returns 1000 Genomes GRCh38 SNVs and INDELs overlapping the sequence-verified
-0-50 bp probe binding region (including SBE position \code{dist_3prime = 0})
-of Illumina MethylationEPIC v2.0 probes, filtered by ancestry, MAF, distance,
-INDEL inclusion, and bisulfite-conversion neutrality.
-}
-\examples{
-\dontrun{
-v_eas <- get_epicv2_variants(ancestry = "EAS", maf = 0.01, max_dist = 50L)
-head(v_eas)
-}
+Load Probe-Body Variants for EPIC v2.0 (Backward-Compatible Wrapper)
 }

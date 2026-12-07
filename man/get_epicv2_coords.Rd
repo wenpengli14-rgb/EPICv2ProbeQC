@@ -2,40 +2,13 @@
 % Please edit documentation in R/load_annotation.R
 \name{get_epicv2_coords}
 \alias{get_epicv2_coords}
-\title{Load Sequence-Verified GRCh38 Coordinates for All EPIC v2.0 (935K) Probes}
+\title{Load Sequence-Verified GRCh38 Coordinates for EPIC v2.0 (Backward-Compatible Alias)}
 \usage{
 get_epicv2_coords()
 }
 \value{
-A \code{data.frame} with columns \code{v2_id}, \code{cpg}, \code{chr},
-  \code{pos_hg38}, \code{type}, \code{v2_strand_orig}, \code{true_strand_hg38},
-  \code{bs_conv_strand}, \code{probe_start}, \code{probe_end}, \code{sbe_pos},
-  \code{align_score}, \code{alt_side_score}, \code{strand_flipped},
-  \code{v1_shared_identical}, and \code{zhou_nonuniq}.
+A \code{data.frame} of EPIC v2.0 probe coordinates.
 }
 \description{
-Returns a data.frame containing direct GRCh38 50-bp bisulfite-aware alignment
-coordinates for all ~930,000 Illumina Infinium MethylationEPIC v2.0 probes,
-resolving the 98.6% strand-polarity mismatch in
-\code{IlluminaHumanMethylationEPICv2anno.20a1.hg38} (where Illumina's
-oligo-oriented \code{Strand_FR} column is mapped directly to
-\code{Locations$strand} without inverting polarity for
-\code{minfi:::.getProbePositionsDetailed()}).
-}
-\details{
-\code{true_strand_hg38} follows the \code{minfi} / 450K / EPIC v1 coordinate
-convention (\code{"+"} = 50-bp probe extends right of the CpG; \code{"-"} =
-50-bp probe extends left of the CpG), matching \code{probe_start},
-\code{probe_end}, and \code{sbe_pos}. \code{strand_flipped} indicates
-disagreement between \code{true_strand_hg38} and
-\code{IlluminaHumanMethylationEPICv2anno.20a1.hg38} \code{Locations$strand}
-(note that Illumina's original \code{Strand_FR} column is internally
-consistent with Illumina's manifest definition; the inversion arises specifically
-when \code{createAnno.R} passes \code{Strand_FR} uninverted into \code{minfi}).
-}
-\examples{
-\dontrun{
-coords <- get_epicv2_coords()
-table(coords$strand_flipped)
-}
+Convenience wrapper around \code{get_probe_coords(platform = "EPICv2")}.
 }

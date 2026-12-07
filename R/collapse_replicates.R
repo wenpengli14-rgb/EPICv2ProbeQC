@@ -1,53 +1,67 @@
-#' SNP-Aware Collapsing of EPIC v2.0 Duplicate Replicate Probes (_TC11/_BC21)
+#' Variant-Aware Collapsing of EPIC v2.0 Duplicate Replicate Probes (_TC11/_BC21)
 #'
-#' Illumina MethylationEPIC v2.0 introduces ~7,000+ duplicate replicate probes
-#' targeting the same CpG locus (distinguished by 4-character suffixes such as
-#' \code{_TC11}, \code{_BC21}). Naive averaging across replicates contaminates a
-#' clean replicate whenever another replicate at the same CpG carries a probe-body
-#' SNP or INDEL. \code{collapse_epicv2_replicates()} removes contaminated replicates
-#' \emph{first} via \code{\link{filter_epicv2}} and then collapses the surviving
-#' clean replicates to unique \code{cgXXXXXXXX} CpG identifiers.
+#' Illumina MethylationEPIC v2.0 includes 11,529 multi-copy replicate probes across
+#' 5,190 CpG sites (distinguished by suffixes such as \code{_TC11}, \code{_BC21}).
+#' Naive prefix averaging contaminates a clean replicate whenever another replicate
+#' at the same CpG carries a genetic variant. \code{collapse_replicates()} removes
+#' flagged replicates \emph{first} and then collapses surviving clean replicates to
+#' unique \code{cgXXXXXXXX} CpG identifiers. On 450K or EPIC v1 matrices (no replicate
+#' suffixes), it returns the input matrix unchanged.
 #'
-#' @param mat Numeric matrix (probes x samples) with EPIC v2.0 \code{v2_id}
-#'   rownames (e.g., \code{cg03490784_BC21}).
-#' @param method Character. Aggregation method for multiple clean replicates at
-#'   the same CpG: \code{"mean"} (default), \code{"median"}, or \code{"first"}.
-#' @param filter_first Logical. Whether to apply \code{\link{filter_epicv2}} before
-#'   collapsing replicates (default \code{TRUE}).
-#' @param ... Additional arguments passed to \code{\link{filter_epicv2}}
-#'   (e.g., \code{preset}, \code{ancestry}, \code{maf}, \code{include_indel},
-#'   \code{drop_bs_neutral}).
+#' @param mat Numeric matrix or data.frame (probes x samples).
+#' @param method Character. Aggregation across clean replicates: \code{"mean"} (default),
+#'   \code{"median"}, or \code{"first"}.
+#' @param filter_first Logical. Apply \code{\link{filter_probes}} before collapsing
+#'   (default \code{TRUE}).
+#' @param ... Additional arguments passed to \code{\link{filter_probes}} (e.g.,
+#'   \code{ancestry}, \code{maf}, \code{max_dist}, \code{drop_titration}).
 #' @return A numeric matrix with unique CpG prefix rownames (\code{cgXXXXXXXX}).
 #' @export
-#' @examples
-#' \dontrun{
-#' collapsed <- collapse_epicv2_replicates(beta_v2, preset = "full_50bp", ancestry = "EAS")
-#' }
-collapse_epicv2_replicates <- function(mat,
-                                       method = c("mean", "median", "first"),
-                                       filter_first = TRUE,
-                                       ...) {
+collapse_replicates <- function(mat,
+                                method = c("mean", "median", "first"),
+                                filter_first = TRUE,
+                                ...) {
   method <- match.arg(method)
   .check_flag(filter_first, "filter_first")
   if (!is.matrix(mat)) {
     mat <- as.matrix(mat)
   }
   if (!is.numeric(mat)) {
-    stop("'mat' must be a numeric matrix or numeric data.frame.")
+    stop("'mat' must be a numeric matrix or numeric data.frame.", call. = FALSE)
+  }
+  if (nrow(mat) == 0L) {
+    return(mat)
   }
   if (is.null(rownames(mat))) {
-    stop("'mat' must have EPIC v2.0 probe IDs in rownames(mat).")
+    stop("'mat' must have probe IDs in rownames(mat).", call. = FALSE)
+  }
+
+  # No-op if not EPIC v2 suffixed IDs
+  if (!any(.is_v2_id(rownames(mat)))) {
+    return(mat)
   }
 
   if (filter_first) {
-    mat <- filter_epicv2(mat, ...)
+    args <- list(...)
+    # Support legacy 'preset' argument gracefully
+    if ("preset" %in% names(args)) {
+      args$max_dist <- .resolve_max_dist(args$preset, args$max_dist)
+      args$preset <- NULL
+    }
+    if ("include_indel" %in% names(args)) {
+      args$variant_type <- if (isTRUE(args$include_indel)) "all" else "snv"
+      args$include_indel <- NULL
+    }
+    args$x <- mat
+    args$platform <- "EPICv2"
+    mat <- do.call(filter_probes, args)
   }
 
   if (nrow(mat) == 0L) {
     return(mat)
   }
 
-  prefixes <- sub("_[A-Z]{2}[0-9]+$", "", rownames(mat))
+  prefixes <- .strip_v2_suffix(rownames(mat))
   dup_flag <- duplicated(prefixes) | duplicated(prefixes, fromLast = TRUE)
 
   if (!any(dup_flag)) {
@@ -58,7 +72,7 @@ collapse_epicv2_replicates <- function(mat,
   uniq_mat <- mat[!dup_flag, , drop = FALSE]
   rownames(uniq_mat) <- prefixes[!dup_flag]
 
-  dup_mat <- mat[dup_flag, , drop = FALSE]
+  dup_mat  <- mat[dup_flag, , drop = FALSE]
   dup_pref <- prefixes[dup_flag]
   split_idx <- split(seq_along(dup_pref), dup_pref)
 
@@ -82,7 +96,17 @@ collapse_epicv2_replicates <- function(mat,
   rownames(agg_mat) <- names(split_idx)
 
   out <- rbind(uniq_mat, agg_mat)
-  # Preserve original first-seen order of prefixes
   orig_order <- unique(prefixes)
   out[orig_order, , drop = FALSE]
+}
+
+#' Backward-Compatible Alias for EPIC v2.0 Replicate Collapsing
+#'
+#' @inheritParams collapse_replicates
+#' @export
+collapse_epicv2_replicates <- function(mat,
+                                       method = c("mean", "median", "first"),
+                                       filter_first = TRUE,
+                                       ...) {
+  collapse_replicates(mat = mat, method = method, filter_first = filter_first, ...)
 }

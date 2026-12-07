@@ -4,3 +4,5 @@ data-raw/cache/
 .Rhistory
 .RData
 .DS_Store
+.Rproj.user/
+*.Rproj

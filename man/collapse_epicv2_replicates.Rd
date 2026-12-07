@@ -2,7 +2,7 @@
 % Please edit documentation in R/collapse_replicates.R
 \name{collapse_epicv2_replicates}
 \alias{collapse_epicv2_replicates}
-\title{SNP-Aware Collapsing of EPIC v2.0 Duplicate Replicate Probes (_TC11/_BC21)}
+\title{Backward-Compatible Alias for EPIC v2.0 Replicate Collapsing}
 \usage{
 collapse_epicv2_replicates(
   mat,
@@ -12,33 +12,17 @@ collapse_epicv2_replicates(
 )
 }
 \arguments{
-\item{mat}{Numeric matrix (probes x samples) with EPIC v2.0 \code{v2_id}
-rownames (e.g., \code{cg03490784_BC21}).}
+\item{mat}{Numeric matrix or data.frame (probes x samples).}
 
-\item{method}{Character. Aggregation method for multiple clean replicates at
-the same CpG: \code{"mean"} (default), \code{"median"}, or \code{"first"}.}
+\item{method}{Character. Aggregation across clean replicates: \code{"mean"} (default),
+\code{"median"}, or \code{"first"}.}
 
-\item{filter_first}{Logical. Whether to apply \code{\link{filter_epicv2}} before
-collapsing replicates (default \code{TRUE}).}
+\item{filter_first}{Logical. Apply \code{\link{filter_probes}} before collapsing
+(default \code{TRUE}).}
 
-\item{...}{Additional arguments passed to \code{\link{filter_epicv2}}
-(e.g., \code{preset}, \code{ancestry}, \code{maf}, \code{include_indel},
-\code{drop_bs_neutral}).}
-}
-\value{
-A numeric matrix with unique CpG prefix rownames (\code{cgXXXXXXXX}).
+\item{...}{Additional arguments passed to \code{\link{filter_probes}} (e.g.,
+\code{ancestry}, \code{maf}, \code{max_dist}, \code{drop_titration}).}
 }
 \description{
-Illumina MethylationEPIC v2.0 introduces ~7,000+ duplicate replicate probes
-targeting the same CpG locus (distinguished by 4-character suffixes such as
-\code{_TC11}, \code{_BC21}). Naive averaging across replicates contaminates a
-clean replicate whenever another replicate at the same CpG carries a probe-body
-SNP or INDEL. \code{collapse_epicv2_replicates()} removes contaminated replicates
-\emph{first} via \code{\link{filter_epicv2}} and then collapses the surviving
-clean replicates to unique \code{cgXXXXXXXX} CpG identifiers.
-}
-\examples{
-\dontrun{
-collapsed <- collapse_epicv2_replicates(beta_v2, preset = "full_50bp", ancestry = "EAS")
-}
+Backward-Compatible Alias for EPIC v2.0 Replicate Collapsing
 }
