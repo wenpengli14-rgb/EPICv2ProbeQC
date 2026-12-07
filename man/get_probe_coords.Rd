@@ -2,19 +2,61 @@
 % Please edit documentation in R/load_annotation.R
 \name{get_probe_coords}
 \alias{get_probe_coords}
-\title{Load Sequence-Verified GRCh38 Probe Coordinates for 450K, EPIC v1, or EPIC v2}
+\title{Retrieve Sequence-Verified GRCh38 Probe Coordinates}
 \usage{
 get_probe_coords(platform = c("EPICv2", "EPICv1", "450K"))
 }
 \arguments{
-\item{platform}{Character. One of \code{"EPICv2"} (935K, default),
-\code{"EPICv1"} (850K), or \code{"450K"}.}
+\item{platform}{Character scalar specifying the array platform: one of
+\code{"EPICv2"} (default), \code{"EPICv1"}, or \code{"450K"}.}
 }
 \value{
-A \code{data.frame} of probe coordinates and static QC flags.
+A \code{data.frame} with one row per annotated probe on the selected platform.
 }
 \description{
-Returns direct bisulfite-aware GRCh38 50-bp alignment coordinates, strand
-orientation, and integrated Zhou Lab cross-hybridization / titration mask
-indicators for the requested Illumina Infinium BeadChip platform.
+Returns direct bisulfite-aware 50-bp GRCh38 alignment coordinates, strand
+orientation, and integrated cross-hybridization and titration mask indicators
+for Illumina Infinium HumanMethylation450K, MethylationEPIC v1.0 (850K), or
+MethylationEPIC v2.0 (935K) BeadChips.
+}
+\details{
+Probe 50-mer sequences were aligned directly to bisulfite-converted GRCh38
+reference strands to resolve strand-orientation discrepancies present in
+downstream annotation packages and to establish exact 3' single-base extension
+(SBE) coordinates. Results are cached in memory per session for fast repeated
+access.
+
+The returned \code{data.frame} contains the following columns:
+\describe{
+\item{probe_id}{Platform-specific probe identifier (e.g., \code{cg00000029_TC21} on EPIC v2).}
+\item{cpg}{Base CpG identifier without EPIC v2 replicate suffixes.}
+\item{seq_id}{Internal unique GRCh38 probe-locus index shared across platforms.}
+\item{chr, pos_hg38}{GRCh38 chromosome and 1-based target CpG coordinate.}
+\item{type}{Infinium assay chemistry (\code{"I"} or \code{"II"}).}
+\item{orig_strand, true_strand_hg38, bs_conv_strand}{Original manifest strand,
+sequence-verified GRCh38 strand, and bisulfite conversion strand.}
+\item{probe_start, probe_end, sbe_pos}{1-based GRCh38 probe binding interval and
+3' SBE position.}
+\item{align_score, alt_side_score}{Direct 50-bp bisulfite alignment scores.}
+\item{strand_flipped}{Logical indicator of strand-polarity discrepancy relative
+to the Bioconductor annotation.}
+\item{probe_class}{Probe prefix class (\code{"cg"}, \code{"ch"}, \code{"rs"}, \code{"nv"}).}
+\item{is_sex}{Logical indicator for sex-chromosome (\code{chrX}/\code{chrY}) probes.}
+\item{zhou_nonuniq, zhou_m_general, zhou_titration}{Integrated Zhou Lab mapping,
+general, and EPIC v2 titration mask indicators.}
+\item{v2_id}{(EPIC v2 only) Backward-compatible alias of \code{probe_id}.}
+}
+}
+\examples{
+coords <- get_probe_coords("EPICv2")
+head(coords[, c("probe_id", "chr", "pos_hg38", "type", "is_sex", "zhou_nonuniq")])
+}
+\references{
+Zhou W, Laird PW, Shen H (2017). Comprehensive characterization, annotation and
+innovative use of Infinium DNA methylation BeadChip probes. \emph{Nucleic Acids Research},
+45(4):e22.
+}
+\seealso{
+\code{\link{get_probe_variants}}, \code{\link{get_probe_mask}},
+\code{\link{summarize_probe_qc}}, \code{\link{detect_platform}}
 }

@@ -1,3 +1,8 @@
+# EPICv2ProbeQC 1.0.6
+
+- Polished all Roxygen help pages (`?get_probe_variants`, `?get_probe_coords`, `?get_probe_mask`, `?summarize_probe_qc`, `?filter_snp_probes`, `?filter_probes`, `?detect_platform`, `?run_methyl_qc`) to Bioconductor/CRAN documentation standards with full column descriptions (`@details`), cross-references (`@seealso`), academic `@references`, and checked `@examples`.
+- Revised `README.md` and `DESCRIPTION` to standard concise Bioconductor/CRAN style with a complete function reference table and academic references.
+
 # EPICv2ProbeQC 1.0.5
 
 ## Major Release: Unified 3-Platform GRCh38 + gnomAD v4.1 WGS Methylation QC Toolkit

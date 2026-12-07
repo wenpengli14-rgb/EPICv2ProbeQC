@@ -441,6 +441,18 @@ write_qc_report <- function(x, file) {
 #' @return An object of class \code{"methyl_qc_result"} containing \code{$matrix},
 #'   \code{$beta}, \code{$mval}, \code{$audit_log}, \code{$report_text}, \code{$methods_text},
 #'   \code{$sample_qc}, \code{$cell_counts}, \code{$platform}, \code{$workflow}, and \code{$params}.
+#' @seealso \code{\link{show_custom_template}}, \code{\link{write_qc_report}},
+#'   \code{\link{filter_probes}}, \code{\link{collapse_replicates}},
+#'   \code{\link{estimate_cell_counts}}
+#' @examples
+#' \donttest{
+#' # Synthetic EPIC v2 beta matrix example
+#' ids <- head(get_probe_coords("EPICv2")$probe_id, 200)
+#' mat <- matrix(runif(length(ids) * 6, 0.1, 0.9), nrow = length(ids),
+#'               dimnames = list(ids, paste0("S", 1:6)))
+#' res <- run_methyl_qc(mat, workflow = "ewas", ancestry = "EAS", verbose = FALSE)
+#' print(res)
+#' }
 #' @export
 run_methyl_qc <- function(x,
                           workflow = c("custom", "ewas", "mqtl"),

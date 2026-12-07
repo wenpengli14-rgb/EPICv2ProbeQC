@@ -67,3 +67,12 @@ default 0-5 bp gnomAD v4.1 SNV+INDEL masking (customizable 0-50 bp), Zhou Lab
 cross-hybridization & titration masks, sex-chromosome removal, non-CpG removal,
 and probe whitelisting.
 }
+\examples{
+ids <- head(get_probe_coords("EPICv2")$probe_id, 500)
+clean_ids <- filter_probes(ids, ancestry = "EAS", maf = 0.01, drop_sex = TRUE)
+length(clean_ids)
+}
+\seealso{
+\code{\link{get_probe_mask}}, \code{\link{run_methyl_qc}},
+\code{\link{collapse_replicates}}
+}

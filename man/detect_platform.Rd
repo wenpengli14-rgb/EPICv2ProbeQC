@@ -17,3 +17,10 @@ Character scalar: \code{"EPICv2"}, \code{"EPICv1"}, or \code{"450K"}.
 Infers whether a probe vector, matrix, or Bioconductor object originates from
 Illumina \code{"EPICv2"} (935K), \code{"EPICv1"} (850K), or \code{"450K"}.
 }
+\examples{
+detect_platform(head(get_probe_coords("EPICv2")$probe_id, 100))
+detect_platform(head(get_probe_coords("450K")$probe_id, 100))
+}
+\seealso{
+\code{\link{get_probe_coords}}, \code{\link{run_methyl_qc}}
+}

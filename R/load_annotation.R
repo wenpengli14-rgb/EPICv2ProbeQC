@@ -34,15 +34,57 @@
   .probeqc_cache$unique_vars
 }
 
-#' Load Sequence-Verified GRCh38 Probe Coordinates for 450K, EPIC v1, or EPIC v2
+#' Retrieve Sequence-Verified GRCh38 Probe Coordinates
 #'
-#' Returns direct bisulfite-aware GRCh38 50-bp alignment coordinates, strand
-#' orientation, and integrated Zhou Lab cross-hybridization / titration mask
-#' indicators for the requested Illumina Infinium BeadChip platform.
+#' Returns direct bisulfite-aware 50-bp GRCh38 alignment coordinates, strand
+#' orientation, and integrated cross-hybridization and titration mask indicators
+#' for Illumina Infinium HumanMethylation450K, MethylationEPIC v1.0 (850K), or
+#' MethylationEPIC v2.0 (935K) BeadChips.
 #'
-#' @param platform Character. One of \code{"EPICv2"} (935K, default),
-#'   \code{"EPICv1"} (850K), or \code{"450K"}.
-#' @return A \code{data.frame} of probe coordinates and static QC flags.
+#' @param platform Character scalar specifying the array platform: one of
+#'   \code{"EPICv2"} (default), \code{"EPICv1"}, or \code{"450K"}.
+#'
+#' @details
+#' Probe 50-mer sequences were aligned directly to bisulfite-converted GRCh38
+#' reference strands to resolve strand-orientation discrepancies present in
+#' downstream annotation packages and to establish exact 3' single-base extension
+#' (SBE) coordinates. Results are cached in memory per session for fast repeated
+#' access.
+#'
+#' The returned \code{data.frame} contains the following columns:
+#' \describe{
+#'   \item{probe_id}{Platform-specific probe identifier (e.g., \code{cg00000029_TC21} on EPIC v2).}
+#'   \item{cpg}{Base CpG identifier without EPIC v2 replicate suffixes.}
+#'   \item{seq_id}{Internal unique GRCh38 probe-locus index shared across platforms.}
+#'   \item{chr, pos_hg38}{GRCh38 chromosome and 1-based target CpG coordinate.}
+#'   \item{type}{Infinium assay chemistry (\code{"I"} or \code{"II"}).}
+#'   \item{orig_strand, true_strand_hg38, bs_conv_strand}{Original manifest strand,
+#'     sequence-verified GRCh38 strand, and bisulfite conversion strand.}
+#'   \item{probe_start, probe_end, sbe_pos}{1-based GRCh38 probe binding interval and
+#'     3' SBE position.}
+#'   \item{align_score, alt_side_score}{Direct 50-bp bisulfite alignment scores.}
+#'   \item{strand_flipped}{Logical indicator of strand-polarity discrepancy relative
+#'     to the Bioconductor annotation.}
+#'   \item{probe_class}{Probe prefix class (\code{"cg"}, \code{"ch"}, \code{"rs"}, \code{"nv"}).}
+#'   \item{is_sex}{Logical indicator for sex-chromosome (\code{chrX}/\code{chrY}) probes.}
+#'   \item{zhou_nonuniq, zhou_m_general, zhou_titration}{Integrated Zhou Lab mapping,
+#'     general, and EPIC v2 titration mask indicators.}
+#'   \item{v2_id}{(EPIC v2 only) Backward-compatible alias of \code{probe_id}.}
+#' }
+#'
+#' @return A \code{data.frame} with one row per annotated probe on the selected platform.
+#'
+#' @seealso \code{\link{get_probe_variants}}, \code{\link{get_probe_mask}},
+#'   \code{\link{summarize_probe_qc}}, \code{\link{detect_platform}}
+#'
+#' @references
+#' Zhou W, Laird PW, Shen H (2017). Comprehensive characterization, annotation and
+#' innovative use of Infinium DNA methylation BeadChip probes. \emph{Nucleic Acids Research},
+#' 45(4):e22.
+#'
+#' @examples
+#' coords <- get_probe_coords("EPICv2")
+#' head(coords[, c("probe_id", "chr", "pos_hg38", "type", "is_sex", "zhou_nonuniq")])
 #' @export
 get_probe_coords <- function(platform = c("EPICv2", "EPICv1", "450K")) {
   plat <- .resolve_platform(platform)
@@ -94,29 +136,77 @@ get_epicv2_coords <- function() {
   get_probe_coords(platform = "EPICv2")
 }
 
-#' Load gnomAD v4.1 WGS Multi-Ancestry Probe-Body Variants (450K, EPIC v1, EPIC v2)
+#' Query gnomAD v4.1 WGS Multi-Ancestry Probe-Body Variants
 #'
-#' Returns gnomAD v4.1.0 whole-genome sequencing (76,215 WGS; chr1-22, chrX, chrY)
-#' SNVs and INDELs overlapping the sequence-verified 0-50 bp probe binding region
-#' (including SBE position \code{dist_3prime = 0}) for the specified Infinium platform.
+#' Retrieves single-nucleotide variants (SNVs) and insertions/deletions (INDELs)
+#' from gnomAD v4.1.0 whole-genome sequencing (76,215 genomes across \code{chr1-22},
+#' \code{chrX}, and \code{chrY}) overlapping sequence-verified 0-50 bp probe binding
+#' regions on Illumina 450K, EPIC v1 (850K), or EPIC v2 (935K) arrays.
 #'
-#' @param platform Character. One of \code{"EPICv2"} (default), \code{"EPICv1"}, or \code{"450K"}.
-#' @param ancestry Character. Target ancestry: \code{"ALL"}, \code{"EAS"}, \code{"EUR"}
-#'   (aliased to gnomAD \code{"NFE"}), \code{"AFR"}, \code{"SAS"}, \code{"AMR"},
-#'   \code{"FIN"}, \code{"ASJ"}, or \code{"ANY"} (max MAF across all ancestries).
-#' @param maf Numeric. Minimum minor allele frequency threshold (default \code{0.01};
-#'   bundled table supports down to \code{0.005}).
-#' @param max_dist Integer. Maximum distance from the probe 3' SBE site (0 to 50 bp;
-#'   default \code{5L}).
-#' @param variant_type Character. Which variant classes to return: \code{"all"} (SNVs + INDELs,
-#'   default), \code{"snv"}, or \code{"indel"}.
-#' @param include_indel Logical or \code{NULL}. Backward-compatible override; if \code{FALSE},
-#'   restricts to SNVs only.
-#' @param drop_bs_neutral Logical. If \code{FALSE} (default), bisulfite-conversion-neutral
-#'   non-CpG transitions (\code{+ C/T} or \code{- A/G}) are excluded from the returned
-#'   artifact table. Set \code{TRUE} to include all SNVs regardless of bisulfite chemistry
-#'   (recommended for neural or embryonic tissues with non-CpG methylation).
-#' @return A \code{data.frame} of probe-variant annotations.
+#' @param platform Character scalar specifying the array platform: \code{"EPICv2"}
+#'   (default), \code{"EPICv1"}, or \code{"450K"}.
+#' @param ancestry Character scalar specifying the reference population for minor
+#'   allele frequency (MAF) filtering: \code{"ALL"} (default), \code{"EAS"},
+#'   \code{"EUR"} (aliased to gnomAD \code{"NFE"}), \code{"AFR"}, \code{"SAS"},
+#'   \code{"AMR"}, \code{"FIN"}, \code{"ASJ"}, or \code{"ANY"} (maximum MAF across
+#'   all bundled ancestries).
+#' @param maf Numeric scalar in \code{[0, 0.5]}. Minimum ancestry MAF threshold
+#'   (default \code{0.01}; the bundled catalog stores PASS variants with
+#'   \code{MAF >= 0.005} in at least one ancestry).
+#' @param max_dist Integer scalar in \code{0:50}. Maximum distance in base pairs from
+#'   the probe 3' single-base extension (SBE) site (default \code{5L}; \code{0L}
+#'   corresponds to the SBE/target CpG base).
+#' @param variant_type Character scalar indicating variant class: \code{"all"}
+#'   (SNVs and INDELs, default), \code{"snv"}, or \code{"indel"}.
+#' @param include_indel Optional logical override retained for backward compatibility;
+#'   if \code{FALSE}, restricts output to SNVs only.
+#' @param drop_bs_neutral Logical scalar. If \code{FALSE} (default), bisulfite-conversion-neutral
+#'   non-CpG transitions (C/T on the bisulfite-converted \code{+} strand or A/G on the
+#'   \code{-} strand outside the target CpG) are excluded from the artifact table.
+#'   Set to \code{TRUE} to include all variants regardless of bisulfite chemistry
+#'   (recommended for neural or embryonic tissues with substantial non-CpG methylation).
+#'
+#' @details
+#' Genetic variants near the 3' SBE site (especially within 0-5 bp) and INDELs
+#' within the probe binding footprint can disrupt hybridization or single-base
+#' extension, producing genotype-driven bimodal or multimodal beta-value artifacts.
+#' Conversely, C/T transitions on the \code{+} strand (or A/G on the \code{-} strand)
+#' outside the interrogated CpG site are converted to identical thymine/uracil
+#' sequences after bisulfite treatment in somatic tissues and therefore do not alter
+#' hybridization chemistry.
+#'
+#' The returned \code{data.frame} contains the following columns:
+#' \describe{
+#'   \item{probe_id}{Platform-specific probe identifier.}
+#'   \item{cpg}{Base CpG identifier without EPIC v2 replicate suffixes.}
+#'   \item{chr, var_pos}{GRCh38 chromosome and 1-based genomic position of the variant.}
+#'   \item{ref, alt}{GRCh38 reference and alternate alleles.}
+#'   \item{is_indel}{Logical indicator (\code{TRUE} for INDELs, \code{FALSE} for SNVs).}
+#'   \item{dist_3prime}{Integer distance (0-50 bp) from the probe 3' SBE site.}
+#'   \item{bs_neutral}{Logical indicator for bisulfite-conversion-neutral non-CpG transitions.}
+#'   \item{maf}{Minor allele frequency in the requested \code{ancestry}.}
+#'   \item{v2_id}{(EPIC v2 only) Backward-compatible alias of \code{probe_id}.}
+#' }
+#'
+#' @return A \code{data.frame} with one row per probe-variant overlap passing the
+#'   specified criteria.
+#'
+#' @seealso \code{\link{get_probe_coords}}, \code{\link{get_probe_mask}},
+#'   \code{\link{filter_snp_probes}}, \code{\link{summarize_probe_qc}}
+#'
+#' @references
+#' Chen S, Francioli LC, Goodrich JK, et al. (2024). A genomic mutational constraint
+#' map using variation in 76,156 human genomes. \emph{Nature}, 625:92-100.
+#'
+#' @examples
+#' # Query common East Asian SNVs and INDELs within 0-5 bp of the 3' SBE site on EPIC v2
+#' vars_eas <- get_probe_variants("EPICv2", ancestry = "EAS", maf = 0.01, max_dist = 5L)
+#' head(vars_eas)
+#'
+#' # Restrict strictly to 0-5 bp INDELs at MAF >= 5%
+#' indels <- get_probe_variants("EPICv2", ancestry = "EAS", maf = 0.05,
+#'                              max_dist = 5L, variant_type = "indel")
+#' nrow(indels)
 #' @export
 get_probe_variants <- function(platform = c("EPICv2", "EPICv1", "450K"),
                                ancestry = "ALL",
@@ -213,17 +303,20 @@ get_epicv2_variants <- function(ancestry = "ALL",
   )
 }
 
-#' Summarize Array-Wide Static QC Counts for 450K, EPIC v1, or EPIC v2
+#' Summarize Array-Wide Static Probe Quality Control Counts
 #'
-#' Prints and invisibly returns a concise QC summary table covering platform alignment,
-#' cross-hybridization, titration flags, sex/non-CpG counts, and gnomAD v4.1 SNV/INDEL
-#' counts at the requested ancestry, MAF, and 3'-distance threshold.
+#' Computes a summary table of probe counts across alignment, sex-chromosome,
+#' non-CpG, cross-hybridization, titration, and gnomAD v4.1 SNV/INDEL categories
+#' for the requested platform, ancestry, MAF, and 3'-distance threshold.
 #'
-#' @param platform Character. \code{"EPICv2"} (default), \code{"EPICv1"}, or \code{"450K"}.
-#' @param ancestry Character. Target ancestry (default \code{"ALL"}).
-#' @param maf Numeric. Minimum MAF threshold (default \code{0.01}).
-#' @param max_dist Integer. Distance cutoff from 3' SBE site (default \code{5L}).
-#' @return A \code{data.frame} of summary counts (returned invisibly if printed).
+#' @param platform Character scalar: \code{"EPICv2"} (default), \code{"EPICv1"}, or \code{"450K"}.
+#' @param ancestry Character scalar specifying target ancestry (default \code{"ALL"}).
+#' @param maf Numeric scalar specifying minimum MAF threshold (default \code{0.01}).
+#' @param max_dist Integer scalar specifying maximum 3'-SBE distance in bp (default \code{5L}).
+#' @return A \code{data.frame} with columns \code{category}, \code{n_probes}, and \code{pct_array}.
+#' @seealso \code{\link{get_probe_coords}}, \code{\link{get_probe_variants}}, \code{\link{get_probe_mask}}
+#' @examples
+#' summarize_probe_qc("EPICv2", ancestry = "EAS", maf = 0.01, max_dist = 5L)
 #' @export
 summarize_probe_qc <- function(platform = c("EPICv2", "EPICv1", "450K"),
                                ancestry = "ALL",

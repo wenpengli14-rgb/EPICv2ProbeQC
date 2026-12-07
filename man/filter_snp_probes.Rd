@@ -43,3 +43,12 @@ Filtered object of the same class as \code{x}.
 Removes probes overlapping gnomAD v4.1 SNVs and/or INDELs without touching
 cross-hybridizing, sex-chromosome, or non-CpG probes.
 }
+\examples{
+ids <- head(get_probe_coords("EPICv2")$probe_id, 500)
+clean_ids <- filter_snp_probes(ids, ancestry = "EAS", maf = 0.01, max_dist = 5L)
+length(clean_ids)
+}
+\seealso{
+\code{\link{get_probe_variants}}, \code{\link{filter_probes}},
+\code{\link{filter_cross_reactive}}, \code{\link{filter_sex_probes}}
+}

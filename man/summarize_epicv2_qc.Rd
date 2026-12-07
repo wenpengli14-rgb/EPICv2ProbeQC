@@ -7,11 +7,11 @@
 summarize_epicv2_qc(ancestry = "ALL", maf = 0.01, max_dist = 5L)
 }
 \arguments{
-\item{ancestry}{Character. Target ancestry (default \code{"ALL"}).}
+\item{ancestry}{Character scalar specifying target ancestry (default \code{"ALL"}).}
 
-\item{maf}{Numeric. Minimum MAF threshold (default \code{0.01}).}
+\item{maf}{Numeric scalar specifying minimum MAF threshold (default \code{0.01}).}
 
-\item{max_dist}{Integer. Distance cutoff from 3' SBE site (default \code{5L}).}
+\item{max_dist}{Integer scalar specifying maximum 3'-SBE distance in bp (default \code{5L}).}
 }
 \description{
 Backward-Compatible Summary Alias for EPIC v2.0

@@ -53,10 +53,18 @@ global 5\% SNPs).}
 prefixes (default \code{FALSE}).}
 }
 \value{
-A character vector of flagged probe IDs.
+A character vector of flagged probe identifiers.
 }
 \description{
 Returns probe IDs flagged by any combination of gnomAD v4.1 genetic variants
 (SNVs and/or INDELs), Zhou Lab cross-hybridization/non-unique flags, EPIC v2
 titration flags, sex chromosomes, and non-CpG probe classes.
+}
+\examples{
+mask_eas <- get_probe_mask("EPICv2", ancestry = "EAS", maf = 0.01, max_dist = 5L)
+length(mask_eas)
+}
+\seealso{
+\code{\link{get_probe_variants}}, \code{\link{filter_probes}},
+\code{\link{filter_snp_probes}}
 }

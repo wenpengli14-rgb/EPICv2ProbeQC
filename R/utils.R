@@ -48,6 +48,10 @@
 #' @param x Character vector of probe IDs, matrix/data.frame with probe rownames,
 #'   \code{SummarizedExperiment}, or \code{minfi} object.
 #' @return Character scalar: \code{"EPICv2"}, \code{"EPICv1"}, or \code{"450K"}.
+#' @seealso \code{\link{get_probe_coords}}, \code{\link{run_methyl_qc}}
+#' @examples
+#' detect_platform(head(get_probe_coords("EPICv2")$probe_id, 100))
+#' detect_platform(head(get_probe_coords("450K")$probe_id, 100))
 #' @export
 detect_platform <- function(x) {
   ids <- .extract_probe_ids(x)

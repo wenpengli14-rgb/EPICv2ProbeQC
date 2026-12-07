@@ -50,7 +50,12 @@
 #' @param drop_non_cpg Logical. Include non-CpG (\code{ch.}, \code{nv}, \code{rs}) probes (default \code{FALSE}).
 #' @param return_prefix Logical. For EPIC v2, collapse flagged IDs to unique \code{cgXXXXXXXX}
 #'   prefixes (default \code{FALSE}).
-#' @return A character vector of flagged probe IDs.
+#' @return A character vector of flagged probe identifiers.
+#' @seealso \code{\link{get_probe_variants}}, \code{\link{filter_probes}},
+#'   \code{\link{filter_snp_probes}}
+#' @examples
+#' mask_eas <- get_probe_mask("EPICv2", ancestry = "EAS", maf = 0.01, max_dist = 5L)
+#' length(mask_eas)
 #' @export
 get_probe_mask <- function(platform = c("EPICv2", "EPICv1", "450K"),
                            ancestry = "ALL",
@@ -176,6 +181,12 @@ get_epicv2_mask <- function(preset = c("zhou_5bp", "full_50bp", "custom"),
 #' @param keep_probes Optional character vector of probe IDs (or \code{cg} prefixes) to protect from removal.
 #' @param verbose Logical. Print summary message (default \code{TRUE}).
 #' @return Filtered object of the same class as \code{x}.
+#' @seealso \code{\link{get_probe_variants}}, \code{\link{filter_probes}},
+#'   \code{\link{filter_cross_reactive}}, \code{\link{filter_sex_probes}}
+#' @examples
+#' ids <- head(get_probe_coords("EPICv2")$probe_id, 500)
+#' clean_ids <- filter_snp_probes(ids, ancestry = "EAS", maf = 0.01, max_dist = 5L)
+#' length(clean_ids)
 #' @export
 filter_snp_probes <- function(x,
                               platform = "auto",
@@ -335,6 +346,12 @@ filter_non_cpg <- function(x,
 #' @param keep_probes Optional character vector of probe IDs or CpG prefixes protected from removal.
 #' @param verbose Logical. Print concise summary (default \code{TRUE}).
 #' @return Filtered object of the same class as \code{x}.
+#' @seealso \code{\link{get_probe_mask}}, \code{\link{run_methyl_qc}},
+#'   \code{\link{collapse_replicates}}
+#' @examples
+#' ids <- head(get_probe_coords("EPICv2")$probe_id, 500)
+#' clean_ids <- filter_probes(ids, ancestry = "EAS", maf = 0.01, drop_sex = TRUE)
+#' length(clean_ids)
 #' @export
 filter_probes <- function(x,
                           platform = "auto",

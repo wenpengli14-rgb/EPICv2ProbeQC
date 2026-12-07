@@ -130,3 +130,18 @@ replicate collapse, beta scale; optional niche steps stay OFF unless requested).
 studies (same core probe QC + 5xIQR outlier trimming to \code{NA} + \code{M-value} scale).
 }
 }
+\examples{
+\donttest{
+# Synthetic EPIC v2 beta matrix example
+ids <- head(get_probe_coords("EPICv2")$probe_id, 200)
+mat <- matrix(runif(length(ids) * 6, 0.1, 0.9), nrow = length(ids),
+              dimnames = list(ids, paste0("S", 1:6)))
+res <- run_methyl_qc(mat, workflow = "ewas", ancestry = "EAS", verbose = FALSE)
+print(res)
+}
+}
+\seealso{
+\code{\link{show_custom_template}}, \code{\link{write_qc_report}},
+\code{\link{filter_probes}}, \code{\link{collapse_replicates}},
+\code{\link{estimate_cell_counts}}
+}

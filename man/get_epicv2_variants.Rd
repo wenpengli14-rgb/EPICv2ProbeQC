@@ -13,23 +13,28 @@ get_epicv2_variants(
 )
 }
 \arguments{
-\item{ancestry}{Character. Target ancestry: \code{"ALL"}, \code{"EAS"}, \code{"EUR"}
-(aliased to gnomAD \code{"NFE"}), \code{"AFR"}, \code{"SAS"}, \code{"AMR"},
-\code{"FIN"}, \code{"ASJ"}, or \code{"ANY"} (max MAF across all ancestries).}
+\item{ancestry}{Character scalar specifying the reference population for minor
+allele frequency (MAF) filtering: \code{"ALL"} (default), \code{"EAS"},
+\code{"EUR"} (aliased to gnomAD \code{"NFE"}), \code{"AFR"}, \code{"SAS"},
+\code{"AMR"}, \code{"FIN"}, \code{"ASJ"}, or \code{"ANY"} (maximum MAF across
+all bundled ancestries).}
 
-\item{maf}{Numeric. Minimum minor allele frequency threshold (default \code{0.01};
-bundled table supports down to \code{0.005}).}
+\item{maf}{Numeric scalar in \code{[0, 0.5]}. Minimum ancestry MAF threshold
+(default \code{0.01}; the bundled catalog stores PASS variants with
+\code{MAF >= 0.005} in at least one ancestry).}
 
-\item{max_dist}{Integer. Maximum distance from the probe 3' SBE site (0 to 50 bp;
-default \code{5L}).}
+\item{max_dist}{Integer scalar in \code{0:50}. Maximum distance in base pairs from
+the probe 3' single-base extension (SBE) site (default \code{5L}; \code{0L}
+corresponds to the SBE/target CpG base).}
 
-\item{include_indel}{Logical or \code{NULL}. Backward-compatible override; if \code{FALSE},
-restricts to SNVs only.}
+\item{include_indel}{Optional logical override retained for backward compatibility;
+if \code{FALSE}, restricts output to SNVs only.}
 
-\item{drop_bs_neutral}{Logical. If \code{FALSE} (default), bisulfite-conversion-neutral
-non-CpG transitions (\code{+ C/T} or \code{- A/G}) are excluded from the returned
-artifact table. Set \code{TRUE} to include all SNVs regardless of bisulfite chemistry
-(recommended for neural or embryonic tissues with non-CpG methylation).}
+\item{drop_bs_neutral}{Logical scalar. If \code{FALSE} (default), bisulfite-conversion-neutral
+non-CpG transitions (C/T on the bisulfite-converted \code{+} strand or A/G on the
+\code{-} strand outside the target CpG) are excluded from the artifact table.
+Set to \code{TRUE} to include all variants regardless of bisulfite chemistry
+(recommended for neural or embryonic tissues with substantial non-CpG methylation).}
 }
 \description{
 Load Probe-Body Variants for EPIC v2.0 (Backward-Compatible Wrapper)

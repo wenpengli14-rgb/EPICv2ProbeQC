@@ -2,7 +2,7 @@
 % Please edit documentation in R/load_annotation.R
 \name{get_probe_variants}
 \alias{get_probe_variants}
-\title{Load gnomAD v4.1 WGS Multi-Ancestry Probe-Body Variants (450K, EPIC v1, EPIC v2)}
+\title{Query gnomAD v4.1 WGS Multi-Ancestry Probe-Body Variants}
 \usage{
 get_probe_variants(
   platform = c("EPICv2", "EPICv1", "450K"),
@@ -15,34 +15,82 @@ get_probe_variants(
 )
 }
 \arguments{
-\item{platform}{Character. One of \code{"EPICv2"} (default), \code{"EPICv1"}, or \code{"450K"}.}
+\item{platform}{Character scalar specifying the array platform: \code{"EPICv2"}
+(default), \code{"EPICv1"}, or \code{"450K"}.}
 
-\item{ancestry}{Character. Target ancestry: \code{"ALL"}, \code{"EAS"}, \code{"EUR"}
-(aliased to gnomAD \code{"NFE"}), \code{"AFR"}, \code{"SAS"}, \code{"AMR"},
-\code{"FIN"}, \code{"ASJ"}, or \code{"ANY"} (max MAF across all ancestries).}
+\item{ancestry}{Character scalar specifying the reference population for minor
+allele frequency (MAF) filtering: \code{"ALL"} (default), \code{"EAS"},
+\code{"EUR"} (aliased to gnomAD \code{"NFE"}), \code{"AFR"}, \code{"SAS"},
+\code{"AMR"}, \code{"FIN"}, \code{"ASJ"}, or \code{"ANY"} (maximum MAF across
+all bundled ancestries).}
 
-\item{maf}{Numeric. Minimum minor allele frequency threshold (default \code{0.01};
-bundled table supports down to \code{0.005}).}
+\item{maf}{Numeric scalar in \code{[0, 0.5]}. Minimum ancestry MAF threshold
+(default \code{0.01}; the bundled catalog stores PASS variants with
+\code{MAF >= 0.005} in at least one ancestry).}
 
-\item{max_dist}{Integer. Maximum distance from the probe 3' SBE site (0 to 50 bp;
-default \code{5L}).}
+\item{max_dist}{Integer scalar in \code{0:50}. Maximum distance in base pairs from
+the probe 3' single-base extension (SBE) site (default \code{5L}; \code{0L}
+corresponds to the SBE/target CpG base).}
 
-\item{variant_type}{Character. Which variant classes to return: \code{"all"} (SNVs + INDELs,
-default), \code{"snv"}, or \code{"indel"}.}
+\item{variant_type}{Character scalar indicating variant class: \code{"all"}
+(SNVs and INDELs, default), \code{"snv"}, or \code{"indel"}.}
 
-\item{include_indel}{Logical or \code{NULL}. Backward-compatible override; if \code{FALSE},
-restricts to SNVs only.}
+\item{include_indel}{Optional logical override retained for backward compatibility;
+if \code{FALSE}, restricts output to SNVs only.}
 
-\item{drop_bs_neutral}{Logical. If \code{FALSE} (default), bisulfite-conversion-neutral
-non-CpG transitions (\code{+ C/T} or \code{- A/G}) are excluded from the returned
-artifact table. Set \code{TRUE} to include all SNVs regardless of bisulfite chemistry
-(recommended for neural or embryonic tissues with non-CpG methylation).}
+\item{drop_bs_neutral}{Logical scalar. If \code{FALSE} (default), bisulfite-conversion-neutral
+non-CpG transitions (C/T on the bisulfite-converted \code{+} strand or A/G on the
+\code{-} strand outside the target CpG) are excluded from the artifact table.
+Set to \code{TRUE} to include all variants regardless of bisulfite chemistry
+(recommended for neural or embryonic tissues with substantial non-CpG methylation).}
 }
 \value{
-A \code{data.frame} of probe-variant annotations.
+A \code{data.frame} with one row per probe-variant overlap passing the
+specified criteria.
 }
 \description{
-Returns gnomAD v4.1.0 whole-genome sequencing (76,215 WGS; chr1-22, chrX, chrY)
-SNVs and INDELs overlapping the sequence-verified 0-50 bp probe binding region
-(including SBE position \code{dist_3prime = 0}) for the specified Infinium platform.
+Retrieves single-nucleotide variants (SNVs) and insertions/deletions (INDELs)
+from gnomAD v4.1.0 whole-genome sequencing (76,215 genomes across \code{chr1-22},
+\code{chrX}, and \code{chrY}) overlapping sequence-verified 0-50 bp probe binding
+regions on Illumina 450K, EPIC v1 (850K), or EPIC v2 (935K) arrays.
+}
+\details{
+Genetic variants near the 3' SBE site (especially within 0-5 bp) and INDELs
+within the probe binding footprint can disrupt hybridization or single-base
+extension, producing genotype-driven bimodal or multimodal beta-value artifacts.
+Conversely, C/T transitions on the \code{+} strand (or A/G on the \code{-} strand)
+outside the interrogated CpG site are converted to identical thymine/uracil
+sequences after bisulfite treatment in somatic tissues and therefore do not alter
+hybridization chemistry.
+
+The returned \code{data.frame} contains the following columns:
+\describe{
+\item{probe_id}{Platform-specific probe identifier.}
+\item{cpg}{Base CpG identifier without EPIC v2 replicate suffixes.}
+\item{chr, var_pos}{GRCh38 chromosome and 1-based genomic position of the variant.}
+\item{ref, alt}{GRCh38 reference and alternate alleles.}
+\item{is_indel}{Logical indicator (\code{TRUE} for INDELs, \code{FALSE} for SNVs).}
+\item{dist_3prime}{Integer distance (0-50 bp) from the probe 3' SBE site.}
+\item{bs_neutral}{Logical indicator for bisulfite-conversion-neutral non-CpG transitions.}
+\item{maf}{Minor allele frequency in the requested \code{ancestry}.}
+\item{v2_id}{(EPIC v2 only) Backward-compatible alias of \code{probe_id}.}
+}
+}
+\examples{
+# Query common East Asian SNVs and INDELs within 0-5 bp of the 3' SBE site on EPIC v2
+vars_eas <- get_probe_variants("EPICv2", ancestry = "EAS", maf = 0.01, max_dist = 5L)
+head(vars_eas)
+
+# Restrict strictly to 0-5 bp INDELs at MAF >= 5\%
+indels <- get_probe_variants("EPICv2", ancestry = "EAS", maf = 0.05,
+                             max_dist = 5L, variant_type = "indel")
+nrow(indels)
+}
+\references{
+Chen S, Francioli LC, Goodrich JK, et al. (2024). A genomic mutational constraint
+map using variation in 76,156 human genomes. \emph{Nature}, 625:92-100.
+}
+\seealso{
+\code{\link{get_probe_coords}}, \code{\link{get_probe_mask}},
+\code{\link{filter_snp_probes}}, \code{\link{summarize_probe_qc}}
 }

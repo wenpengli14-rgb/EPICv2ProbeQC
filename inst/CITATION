@@ -7,7 +7,7 @@ bibentry(
     person("Mengying", "Wang", email = "mywang@bjmu.edu.cn")
   ),
   year    = "2026",
-  note    = "R package version 1.0.5",
+  note    = "R package version 1.0.6",
   doi     = "10.5281/zenodo.24678413",
   url     = "https://github.com/wenpengli14-rgb/EPICv2ProbeQC"
 )

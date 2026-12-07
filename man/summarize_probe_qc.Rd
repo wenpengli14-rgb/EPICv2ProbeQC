@@ -2,7 +2,7 @@
 % Please edit documentation in R/load_annotation.R
 \name{summarize_probe_qc}
 \alias{summarize_probe_qc}
-\title{Summarize Array-Wide Static QC Counts for 450K, EPIC v1, or EPIC v2}
+\title{Summarize Array-Wide Static Probe Quality Control Counts}
 \usage{
 summarize_probe_qc(
   platform = c("EPICv2", "EPICv1", "450K"),
@@ -12,19 +12,25 @@ summarize_probe_qc(
 )
 }
 \arguments{
-\item{platform}{Character. \code{"EPICv2"} (default), \code{"EPICv1"}, or \code{"450K"}.}
+\item{platform}{Character scalar: \code{"EPICv2"} (default), \code{"EPICv1"}, or \code{"450K"}.}
 
-\item{ancestry}{Character. Target ancestry (default \code{"ALL"}).}
+\item{ancestry}{Character scalar specifying target ancestry (default \code{"ALL"}).}
 
-\item{maf}{Numeric. Minimum MAF threshold (default \code{0.01}).}
+\item{maf}{Numeric scalar specifying minimum MAF threshold (default \code{0.01}).}
 
-\item{max_dist}{Integer. Distance cutoff from 3' SBE site (default \code{5L}).}
+\item{max_dist}{Integer scalar specifying maximum 3'-SBE distance in bp (default \code{5L}).}
 }
 \value{
-A \code{data.frame} of summary counts (returned invisibly if printed).
+A \code{data.frame} with columns \code{category}, \code{n_probes}, and \code{pct_array}.
 }
 \description{
-Prints and invisibly returns a concise QC summary table covering platform alignment,
-cross-hybridization, titration flags, sex/non-CpG counts, and gnomAD v4.1 SNV/INDEL
-counts at the requested ancestry, MAF, and 3'-distance threshold.
+Computes a summary table of probe counts across alignment, sex-chromosome,
+non-CpG, cross-hybridization, titration, and gnomAD v4.1 SNV/INDEL categories
+for the requested platform, ancestry, MAF, and 3'-distance threshold.
+}
+\examples{
+summarize_probe_qc("EPICv2", ancestry = "EAS", maf = 0.01, max_dist = 5L)
+}
+\seealso{
+\code{\link{get_probe_coords}}, \code{\link{get_probe_variants}}, \code{\link{get_probe_mask}}
 }

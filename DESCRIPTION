@@ -1,22 +1,23 @@
 Package: EPICv2ProbeQC
-Title: Sequence-Verified Multi-Platform Infinium Methylation Array QC (450K, EPIC v1, EPIC v2)
-Version: 1.0.5
+Title: Sequence-Verified Multi-Platform Infinium Methylation Array QC
+Version: 1.0.6
 Authors@R: c(
     person("Wenpeng", "Li", email = "wenpengli14@gmail.com", role = c("aut", "cre")),
     person("Haodong", "Zhang", role = "aut"),
     person("Mengying", "Wang", email = "mywang@bjmu.edu.cn", role = "aut")
   )
-Description: Unified, sequence-verified GRCh38 probe quality control and end-to-end
-    preprocessing toolkit for Illumina Infinium HumanMethylation450K, EPIC v1 (850K),
-    and EPIC v2 (935K) BeadChips. Resolves the 98.6% strand-polarity mismatch in
-    Bioconductor's EPIC v2 annotation package via direct 50-bp bisulfite-aware GRCh38
-    alignment; bundles gnomAD v4.1 high-coverage whole-genome multi-ancestry SNV and
-    INDEL annotations (chr1-22, chrX, chrY; 0-50 bp; default 0-5 bp) with configurable
-    bisulfite-neutral rescue; integrates classic and Zhou Lab cross-hybridization and
-    titration masks; performs variant-aware EPIC v2 replicate collapsing; and provides
-    both granular single-step filter functions and one-line customizable QC workflows
-    ('ewas', 'mqtl', 'custom') spanning signal QC, normalization, probe masking,
-    outlier handling, and cell-type deconvolution.
+Description: Provides sequence-verified GRCh38 probe quality control and
+    customizable preprocessing workflows for Illumina Infinium HumanMethylation450K,
+    MethylationEPIC v1.0 (850K), and MethylationEPIC v2.0 (935K) BeadChips.
+    Resolves strand-polarity discrepancies on EPIC v2 via direct 50-bp
+    bisulfite-aware GRCh38 alignment; bundles gnomAD v4.1.0 whole-genome
+    multi-ancestry SNV and INDEL annotations (chr1-22, chrX, chrY; 0-50 bp from
+    the 3' single-base extension site) with configurable bisulfite-neutral
+    filtering; integrates Zhou Lab cross-hybridization and titration masks;
+    implements variant-aware EPIC v2 replicate collapsing; and supplies both
+    modular single-step filters and end-to-end customizable pipelines
+    ('custom', 'ewas', 'mqtl') with optional 'minfi', 'wateRmelon', 'EpiDISH',
+    and 'shiny' backends.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
