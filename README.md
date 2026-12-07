@@ -1,7 +1,7 @@
 # EPICv2ProbeQC
 
 [![R-CMD-check](https://github.com/wenpengli14-rgb/EPICv2ProbeQC/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/wenpengli14-rgb/EPICv2ProbeQC/actions/workflows/R-CMD-check.yaml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24678413.svg)](https://doi.org/10.5281/zenodo.24678413)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24944031.svg)](https://doi.org/10.5281/zenodo.24944031)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## Overview

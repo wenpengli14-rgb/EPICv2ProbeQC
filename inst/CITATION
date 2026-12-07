@@ -8,6 +8,6 @@ bibentry(
   ),
   year    = "2026",
   note    = "R package version 1.0.6",
-  doi     = "10.5281/zenodo.24678413",
+  doi     = "10.5281/zenodo.24944031",
   url     = "https://github.com/wenpengli14-rgb/EPICv2ProbeQC"
 )
